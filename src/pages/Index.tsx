@@ -442,73 +442,61 @@ export default function Index() {
         </div>
       </nav>
 
-      <div className="flex-1 max-w-5xl mx-auto w-full px-6 py-10 space-y-8">
+      <div className="flex-1 max-w-5xl mx-auto w-full px-6 py-4 sm:py-6 space-y-8">
 
-        {/* Header — hero card (title + subtitle + relay stats + Shaka) */}
-        <div>
-          <div className="bg-card border border-border px-4 py-3 mb-4 min-h-[110px] flex items-start gap-3">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-start gap-1.5">
-                <AnimatedTitle accent="npub" rest="" from="#FF7849" to="#FFB347" suffixRgba="rgba(255,120,73,0.2)" fontSize="clamp(28px, 5vw, 40px)" />
-                <span className="mt-2.5 inline-block rounded-full border border-accent text-accent font-mono text-[10px] px-2 py-0.5 shrink-0">lookup</span>
-              </div>
+        {/* Header — two compact rows, matching glmps:
+              1. title · lookup · relay pills
+              2. lookup field + button, relay status on the right */}
+        <div className="bg-card border border-border divide-y divide-border">
+          <div className="px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+            <div className="leading-none whitespace-nowrap">
+              <AnimatedTitle accent="npub" rest="" from="#FF7849" to="#FFB347" suffixRgba="rgba(255,120,73,0.2)" fontSize="clamp(22px, 3.5vw, 28px)" />
             </div>
-            <div className="hidden sm:block shrink-0">
-              <RelayStats
-                urls={['wss://relay.nfunc.xyz', 'wss://git.upleb.uk']}
-                filter={{ kinds: [0], limit: 50 }}
-                writable={false}
-              />
-            </div>
+            <span className="shrink-0 rounded-full border border-accent text-accent font-mono text-[10px] leading-none px-2 py-1">lookup</span>
+            <RelayStats
+              urls={['wss://relay.nfunc.xyz', 'wss://git.upleb.uk']}
+              filter={{ kinds: [0], limit: 50 }}
+              writable={false}
+              className="sm:ml-auto"
+            />
           </div>
-        </div>
-
-        {/* Search */}
-        <section>
-          <div className="flex items-center gap-3 mb-3">
-            <span className="h-[2px] bg-primary/50 shrink-0" style={{ width: 'calc((100% - 60px) / 21)' }} />
-            <h2 className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Search</h2>
-          </div>
-          <form onSubmit={handleSubmit} className="flex gap-2">
-            <div className="flex-1 flex items-center border border-border bg-card px-3 gap-2 focus-within:border-primary/60 transition-colors">
-              <svg className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <circle cx="11" cy="11" r="8"/><path strokeLinecap="round" d="M21 21l-4.35-4.35"/>
+          <form onSubmit={handleSubmit} className="px-3 py-1.5 flex items-center gap-1.5">
+            <div className="relative flex-1 min-w-0 flex items-center gap-1.5 pl-7 pr-1.5 py-1 rounded border bg-black/60 border-border focus-within:border-primary/50 transition-colors">
+              <svg className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 opacity-40 pointer-events-none" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5}>
+                <circle cx="7" cy="7" r="5" /><path d="M10.5 10.5L14 14" strokeLinecap="round" />
               </svg>
               <input
                 type="text"
                 value={query}
                 onChange={e => { setQuery(e.target.value); setParseError(false); }}
                 placeholder="npub1… or 64-char hex"
-                className="flex-1 bg-transparent py-2.5 text-sm font-mono text-foreground placeholder:text-muted-foreground/40 outline-none"
+                className="flex-1 min-w-0 bg-transparent border-0 outline-none font-mono text-[11px] text-foreground placeholder:text-muted-foreground/40"
               />
+              <span
+                title="Queries relay.nfunc.xyz for kind:0 and kind:1 events"
+                className={`hidden sm:inline shrink-0 whitespace-nowrap font-mono text-[11px] ${
+                  parseError ? 'text-red-400/80'
+                  : isLoading ? 'text-primary/50 animate-pulse'
+                  : relayError ? 'text-red-400/60'
+                  : relayDetail ? 'text-emerald-400/50'
+                  : 'text-muted-foreground/40'
+                }`}
+              >
+                {parseError ? 'invalid npub or pubkey'
+                  : isLoading ? 'querying…'
+                  : relayDetail || 'kind:0 · kind:1'}
+              </span>
             </div>
             <button
               type="submit"
               disabled={!query.trim()}
-              className="font-mono text-xs px-4 py-2 border border-primary/50 text-primary hover:bg-primary/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+              className="shrink-0 rounded border border-primary/50 text-primary hover:bg-primary/10 disabled:opacity-30 disabled:cursor-not-allowed font-mono text-[11px] px-3 py-1 transition-colors"
             >
               {isLoading ? 'restart →' : 'lookup →'}
             </button>
           </form>
-          {parseError && <p className="text-[10px] font-mono text-red-400/80 mt-2">Invalid npub or pubkey format</p>}
-
-          {/* Relay status line */}
-          <div className="flex items-center gap-2 mt-2 flex-wrap">
-            <p className="text-[10px] font-mono text-muted-foreground/40">
-              Queries{' '}
-              <a href="https://relay.nfunc.xyz" className="hover:text-primary transition-colors">relay.nfunc.xyz</a>
-              {' '}for kind:0 and kind:1 events
-            </p>
-            {relayDetail && (
-              <span className={`text-[10px] font-mono ${relayError ? 'text-red-400/60' : 'text-emerald-400/50'}`}>
-                · {relayDetail}
-              </span>
-            )}
-            {isLoading && (
-              <span className="text-[10px] font-mono text-primary/40 animate-pulse">· querying…</span>
-            )}
-          </div>
-        </section>
+          {parseError && <p className="sm:hidden px-3 py-1 text-[10px] font-mono text-red-400/80">Invalid npub or pubkey format</p>}
+        </div>
 
         {/* Error state — only when we have nothing at all */}
         {lookupState === 'error' && !hasAnyData && (
