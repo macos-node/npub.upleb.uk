@@ -17,7 +17,7 @@
 - `kind:0` — profile metadata
 - `kind:1` — short notes
 
-Reads from `wss://relay.fizx.uk`.
+Reads from `wss://relay.nfunc.xyz`.
 
 ## Develop
 
@@ -40,4 +40,4 @@ Server addresses and the nginx / SSL / DNS notes for the wider deployment live i
 
 ---
 
-_Sister repo on the other side: <https://github.com/adjmx/npub.fizx.uk>_
+_Sister repo: <https://github.com/macos-node/npub.nfunc.xyz> · archived: <https://github.com/adjmx/npub.fizx.uk>_
